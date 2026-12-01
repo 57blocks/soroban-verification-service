@@ -38,6 +38,16 @@ asset addressed and checksummed by GitHub's own release API — never a submitte
 Verified by: `services/composer/src/modules/composer/components.ts` (`fetchAndVerifyComponents`,
 `resolveStellarCliAsset`), `services/composer/test/components.spec.ts`.
 
+## 3a. A template is one platform
+
+The same toolchain can emit different Wasm on another host architecture, and most contracts are built
+on x86_64 CI runners. The current template, `v3-amd64`, is linux/amd64; `v3` is the same template for
+linux/arm64 and is no longer composed. The composer runs the image it builds, so it runs on the
+template's architecture.
+
+Verified by: `packages/core/src/build-environment.ts` (`CURRENT_COMPOSE_TEMPLATE_VERSION`),
+`services/composer/test/shipped-templates.spec.ts`.
+
 ## 4. Identity: `recipe_sha256` vs. `image_digest`
 
 `recipe_sha256` hashes the canonical `(pair, template_version, components)` recipe and is the public,

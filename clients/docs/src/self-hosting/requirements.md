@@ -36,8 +36,8 @@ socket; Fargate cannot run them.
 - **One builder queue and job definition per CPU architecture**, `amd64` and `arm64`, each backed by a
   compute environment of that architecture only. A build runs on the architecture of its build image,
   with no fallback, so a missing queue fails every build that needs it.
-- **One composer queue and job definition**, on `arm64`: composed build environments are `arm64`
-  images.
+- **One composer queue and job definition**, on `amd64`: composed build environments are `amd64`
+  images, and the composer runs each one it builds.
 - **Job-state events.** An EventBridge rule sends Batch job-state changes for these queues to an
   **SQS queue** that only `orchestrator-svc` reads. The orchestrator does not start without the queue.
   Without the rule, it learns that a build finished only when it next asks Batch, minutes later.

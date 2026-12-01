@@ -1,0 +1,74 @@
+{
+  "schema": "scvs-composition-template-v1",
+  "template_version": "v3-amd64",
+  "_comment": [
+    "The verifier-owned pins for this composition template.",
+    "This is template v3 for linux/amd64: the same Dockerfile and the same versions, with each pin replaced by",
+    "its amd64 counterpart. v3 itself is linux/arm64.",
+    "Every value is a digest or a checksum, never a tag; changing one needs a new directory and a new",
+    "`template_version` rather than an in-place edit."
+  ],
+  "_platform_comment": [
+    "Passed to `docker build --platform`."
+  ],
+  "platform": "linux/amd64",
+  "base_image": {
+    "_comment": [
+      "Docker Official buildpack-deps:bookworm linux/amd64 manifest digest, from the same image index as v3's",
+      "arm64 one: both are built from Debian snapshot @1785715200."
+    ],
+    "reference": "docker.io/library/buildpack-deps",
+    "digest": "sha256:f1695dea7f56437da0208aee8a6e473cec40a04864233ac5a344c5ee4b4f1d7e"
+  },
+  "rustup": {
+    "_comment": [
+      "What is pinned is (a) this installer, by the sha256 below, and (b) the exact toolchain *version*,",
+      "which travels in the recipe as `pair.rsver`."
+    ],
+    "version": "1.29.0",
+    "target_triple": "x86_64-unknown-linux-gnu",
+    "installer_sha256": "4acc9acc76d5079515b46346a485974457b5a79893cfb01112423c89aeb5aa10"
+  },
+  "rust": {
+    "_comment": [
+      "`--profile minimal` keeps the image to what a build needs; `wasm32v1-none` is the Soroban target."
+    ],
+    "profile": "minimal",
+    "targets": [
+      "wasm32v1-none"
+    ]
+  },
+  "stellar_cli": {
+    "_comment": [
+      "The released binary, not a source build."
+    ],
+    "repository": "stellar/stellar-cli",
+    "asset_target_triple": "x86_64-unknown-linux-gnu"
+  },
+  "runtime_libraries": {
+    "_comment": [
+      "Shared libraries the released `stellar` binary needs and `base_image` does not supply."
+    ],
+    "packages": [
+      {
+        "name": "libdbus-1-3",
+        "version": "1.14.10-1~deb12u1",
+        "url": "https://snapshot.debian.org/archive/debian/20230924T084440Z/pool/main/d/dbus/libdbus-1-3_1.14.10-1~deb12u1_amd64.deb",
+        "sha256": "18ee0ce5fab9f7b671e87da1e9fa18660e36e04a3402f24bdb8635e0ba1d35f6"
+      }
+    ]
+  },
+  "runtime_surface": {
+    "_comment": [
+      "The non-root user, working directory and baked toolchain environment the image runs builds under.",
+      "`bake_rustup_toolchain` fixes the toolchain in the image so submitted source cannot select its own."
+    ],
+    "user": "scvs",
+    "uid": 1000,
+    "workdir": "/source",
+    "cargo_home": "/usr/local/cargo",
+    "rustup_home": "/usr/local/rustup",
+    "bake_rustup_toolchain": true,
+    "stellar_no_update_check": true
+  }
+}
