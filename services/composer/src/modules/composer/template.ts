@@ -111,7 +111,7 @@ export async function loadCompositionTemplate(
 
 function assertUsablePins(path: string, template: CompositionTemplate): void {
   if (!/^linux\/[a-z0-9]+$/.test(template.platform)) {
-    // Never inferred from the build host: the builder fleet (arm64), not the composer, runs this image.
+    // Never inferred from the build host: the template says which architecture's builder fleet runs this image.
     throw new CompositionTemplateError(
       `${path}: platform must be an explicit linux/<arch> value such as linux/arm64, got ` +
         `${JSON.stringify(template.platform)}. See that field's own comment for why it is not inferred.`,
