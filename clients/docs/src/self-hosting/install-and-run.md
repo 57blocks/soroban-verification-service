@@ -14,7 +14,7 @@ the configuration, the database, starting everything, and checking it works.
 | `sv-service` | `verification-svc`, `orchestrator-svc`, `query-svc`, `arweave-funder-svc` and the database migrations |
 | `sv-web` | The console and this documentation |
 | `sv-builder` | Builds, one image per architecture |
-| `sv-composer` | Environment composition, `arm64` |
+| `sv-composer` | Environment composition, `amd64` |
 
 Build them from a checkout of the <a :href="githubRepoUrl">repository</a>, with the Dockerfiles in
 `docker/`, and use one commit's images together. The service image includes the Stellar CLI the

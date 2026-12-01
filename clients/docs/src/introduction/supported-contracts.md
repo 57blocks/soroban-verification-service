@@ -50,7 +50,10 @@ installer that installs the exact Rust toolchain named by `rsver`, and the Stell
 environment. Results carry `image_trust_level: upstream_pinned`.
 
 A `mismatched` result is common in this class: the original build may have used an option or a
-dependency version that the contract never recorded.
+dependency version that the contract never recorded. The CPU architecture of the machine that built it
+is one such input: the same toolchain can emit different Wasm on `amd64` and on `arm64`. The verifier
+composes and rebuilds on `amd64`, which is what most CI runners are, so a contract built on an `arm64`
+machine may not match.
 
 The pair is refused in cases including these:
 

@@ -49,9 +49,10 @@ jobs:
             platform: linux/amd64
             tag_suffix: "-amd64"
             needs_cli: "false"
+          # The composer runs the image it builds, so it is built for the current template's platform.
           - component: composer
             dockerfile: docker/composer.Dockerfile
-            platform: linux/arm64
+            platform: linux/amd64
             tag_suffix: ""
             needs_cli: "false"
     steps:

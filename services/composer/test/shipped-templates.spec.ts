@@ -18,6 +18,14 @@ describe("the composition templates this repository ships", () => {
     expect(TEMPLATE_VERSIONS).toContain(CURRENT_COMPOSE_TEMPLATE_VERSION);
   });
 
+  it("composes on linux/amd64, with every architecture-specific pin naming that architecture", async () => {
+    const template = await loadCompositionTemplate(TEMPLATE_ROOT, CURRENT_COMPOSE_TEMPLATE_VERSION);
+    expect(template.platform).toBe("linux/amd64");
+    expect(template.rustup.targetTriple).toBe("x86_64-unknown-linux-gnu");
+    expect(template.stellarCli.assetTargetTriple).toBe("x86_64-unknown-linux-gnu");
+    for (const library of template.runtimeLibraries) expect(library.url).toMatch(/_amd64\.deb$/);
+  });
+
   it("loads every shipped template through the real loader, pins and all", async () => {
     for (const version of TEMPLATE_VERSIONS) {
       await expect(loadCompositionTemplate(TEMPLATE_ROOT, version)).resolves.toMatchObject({
