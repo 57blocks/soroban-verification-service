@@ -14,7 +14,8 @@ export type PresignGetOptions = {
   expiresInSeconds?: number;
 };
 
-const DEFAULT_EXPIRES_IN_SECONDS = 15 * 60;
+// Minted at dispatch, so it must outlive the job's wait in the Batch queue as well as the job itself.
+const DEFAULT_EXPIRES_IN_SECONDS = 60 * 60;
 
 export async function presignPutUrl(
   client: S3Client,
