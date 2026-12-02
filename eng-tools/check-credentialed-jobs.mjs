@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Static: credentialed jobs prove their ref is on main first and keep `${{ inputs.* }}` out of `run:`. */
+/** Static: credentialed jobs prove their ref is on its deploy branch first and keep `${{ inputs.* }}` out of `run:`. */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
@@ -90,7 +90,7 @@ if (failures) {
   );
   unproven = true;
 } else {
-  console.log(`✓ every job that assumes an AWS role proves its ref is on main first, or takes no credentials`);
+  console.log(`✓ every job that assumes an AWS role proves its ref is on its deploy branch first, or takes no credentials`);
 }
 
 const baseline = JSON.parse(readFileSync(BASELINE_FILE, "utf8"));
