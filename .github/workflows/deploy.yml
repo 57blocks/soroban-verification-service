@@ -85,11 +85,17 @@ jobs:
           ref: ${{ inputs.source_sha }}
           fetch-depth: 0
 
-      - name: Fetch main to prove the deploy ref against
-        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+      # A repository with no production branch still deploys every environment but prod.
+      - name: Fetch the deploy branches to prove the ref against
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if git ls-remote --exit-code --heads origin production >/dev/null; then
+            git fetch --no-tags origin +refs/heads/production:refs/remotes/origin/production
+          fi
 
       # `--sha` is required: under workflow_call the ambient commit is the caller's.
-      - name: Refuse a deploy from a commit that is not on main
+      - name: Refuse a deploy from a commit that is not on its environment's deploy branch
         env:
           TARGET_ENV: ${{ inputs.environment || 'dev' }}
           TARGET_SHA: ${{ inputs.source_sha }}
