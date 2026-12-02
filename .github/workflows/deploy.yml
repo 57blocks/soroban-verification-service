@@ -286,7 +286,7 @@ jobs:
   # `uses:` cannot be an expression; check:workflow-pins keeps this sha current.
   migrate-database-verification-svc:
     needs: stage-service-image
-    uses: 57blocks/soroban-verification-service/.github/workflows/db-migrate.yml@baf978efd0087060ca2397ddd8d358283299ad0c
+    uses: 57blocks/soroban-verification-service/.github/workflows/db-migrate.yml@7c808dfe5ebf3bbfc9f0ae67832d37e336e95efe
     permissions:
       id-token: write
       contents: read
@@ -306,7 +306,7 @@ jobs:
 
   migrate-database-query-svc:
     needs: stage-service-image
-    uses: 57blocks/soroban-verification-service/.github/workflows/db-migrate.yml@baf978efd0087060ca2397ddd8d358283299ad0c
+    uses: 57blocks/soroban-verification-service/.github/workflows/db-migrate.yml@7c808dfe5ebf3bbfc9f0ae67832d37e336e95efe
     permissions:
       id-token: write
       contents: read
