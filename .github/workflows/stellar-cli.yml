@@ -73,7 +73,7 @@ jobs:
 
       - name: Refuse a ref that is not on main
         env:
-          TARGET_ENV: "cli-cache"
+          TARGET_ENV: "dev"
           TARGET_SHA: ${{ inputs.source_sha }}
         run: node eng-tools/assert-deploy-ref.mjs --env "$TARGET_ENV" --sha "$TARGET_SHA"
 

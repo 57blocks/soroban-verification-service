@@ -107,9 +107,13 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          if git ls-remote --exit-code --heads origin production >/dev/null; then
-            git fetch --no-tags origin +refs/heads/production:refs/remotes/origin/production
-          fi
+          listed=0
+          git ls-remote --exit-code origin refs/heads/production >/dev/null || listed=$?
+          case "$listed" in
+            0) git fetch --no-tags origin +refs/heads/production:refs/remotes/origin/production ;;
+            2) ;;
+            *) echo "::error::cannot list origin's production branch (git ls-remote exited $listed)"; exit 1 ;;
+          esac
 
       - name: Refuse a ref that is not on its environment's deploy branch
         env:
