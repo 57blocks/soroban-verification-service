@@ -40,10 +40,22 @@ export function fail(reason) {
   process.exit(1);
 }
 
-export const DEPLOY_BRANCHES = { prod: "production" };
+export const DEPLOY_BRANCHES = { dev: "main", staging: "main", prod: "production" };
 
 export function deployBranch(env) {
-  return Object.hasOwn(DEPLOY_BRANCHES, env) ? DEPLOY_BRANCHES[env] : "main";
+  if (!Object.hasOwn(DEPLOY_BRANCHES, env)) {
+    fail(`${env} has no deploy branch — known: ${Object.keys(DEPLOY_BRANCHES).join(", ")}. Add it to DEPLOY_BRANCHES`);
+  }
+  return DEPLOY_BRANCHES[env];
+}
+
+function verifiedCommit(ref) {
+  try {
+    git("rev-parse", "--verify", `${ref}^{commit}`);
+    return ref;
+  } catch {
+    return null;
+  }
 }
 
 export function branchRef(branch, explicit) {
@@ -52,18 +64,11 @@ export function branchRef(branch, explicit) {
   const slug = process.env.GITHUB_REPOSITORY;
   if (slug) {
     for (const remote of git("remote").split("\n").filter(Boolean)) {
-      if (git("remote", "get-url", remote).includes(slug)) return `${remote}/${branch}`;
+      if (git("remote", "get-url", remote).includes(slug)) return verifiedCommit(`${remote}/${branch}`);
     }
   }
 
-  for (const candidate of [`origin/${branch}`, branch]) {
-    try {
-      git("rev-parse", "--verify", `${candidate}^{commit}`);
-      return candidate;
-    } catch {
-    }
-  }
-  return null;
+  return verifiedCommit(`origin/${branch}`) ?? verifiedCommit(branch);
 }
 
 export function requireOnBranch({ sha, branch, subject, act, ref: explicitRef }) {

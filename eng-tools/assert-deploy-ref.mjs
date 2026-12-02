@@ -31,7 +31,7 @@ const proofs = [...new Set(targetEnvs.map(deployBranch))].map((branch) => ({
 console.log(`── env       ${targetEnvs.join(" ")}`);
 console.log(`── commit    ${git("rev-parse", "--short", sha)}`);
 for (const { branch, comparedAgainst } of proofs) {
-  console.log(`── on ${branch.padEnd(7)}proved against ${comparedAgainst}`);
+  console.log(`── on ${branch}  proved against ${comparedAgainst}`);
 }
 
 if (inGha && process.env.GITHUB_STEP_SUMMARY) {
