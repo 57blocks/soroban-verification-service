@@ -40,17 +40,23 @@ export function fail(reason) {
   process.exit(1);
 }
 
-export function mainRef(explicit) {
+export const DEPLOY_BRANCHES = { prod: "production" };
+
+export function deployBranch(env) {
+  return Object.hasOwn(DEPLOY_BRANCHES, env) ? DEPLOY_BRANCHES[env] : "main";
+}
+
+export function branchRef(branch, explicit) {
   if (explicit) return explicit;
 
   const slug = process.env.GITHUB_REPOSITORY;
   if (slug) {
     for (const remote of git("remote").split("\n").filter(Boolean)) {
-      if (git("remote", "get-url", remote).includes(slug)) return `${remote}/main`;
+      if (git("remote", "get-url", remote).includes(slug)) return `${remote}/${branch}`;
     }
   }
 
-  for (const candidate of ["origin/main", "main"]) {
+  for (const candidate of [`origin/${branch}`, branch]) {
     try {
       git("rev-parse", "--verify", `${candidate}^{commit}`);
       return candidate;
@@ -60,19 +66,23 @@ export function mainRef(explicit) {
   return null;
 }
 
-export function requireOnMain({ sha, subject, act, main: explicitMain }) {
-  const main = mainRef(explicitMain);
-  if (!main) {
-    fail(`cannot resolve main, so ${subject} could not be proved to ${act} reviewed code — fetch it before this step`);
+export function requireOnBranch({ sha, branch, subject, act, ref: explicitRef }) {
+  const ref = branchRef(branch, explicitRef);
+  if (!ref) {
+    fail(`cannot resolve ${branch}, so ${subject} could not be proved to ${act} reviewed code — fetch it before this step`);
   }
-  const comparedAgainst = `${main} (${git("rev-parse", "--short", main)})`;
+  const comparedAgainst = `${ref} (${git("rev-parse", "--short", ref)})`;
   try {
-    git("merge-base", "--is-ancestor", sha, main);
+    git("merge-base", "--is-ancestor", sha, ref);
   } catch {
     fail(
       `${subject} points at ${sha.slice(0, 7)}, which is not an ancestor of ${comparedAgainst} — a ${act} is ` +
-        `cut from main, never from a branch. Pass \`--main <ref>\` if this checkout compares against the wrong remote`,
+        `cut from ${branch}, never from another branch. Pass \`--${branch} <ref>\` if this checkout compares against the wrong remote`,
     );
   }
   return comparedAgainst;
+}
+
+export function requireOnMain({ sha, subject, act, main: explicitMain }) {
+  return requireOnBranch({ sha, branch: "main", subject, act, ref: explicitMain });
 }
