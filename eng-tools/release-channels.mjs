@@ -40,11 +40,13 @@ export function fail(reason) {
   process.exit(1);
 }
 
-export const DEPLOY_BRANCHES = { dev: "main", staging: "main", prod: "production" };
+/** `null` binds an environment to no branch: on this branch only prod's code is pinned to one, and the caller's own gate decides what dev and staging may run. */
+export const DEPLOY_BRANCHES = { dev: null, staging: null, prod: "production" };
 
+/** The branch an environment deploys from, or `null` when it is bound to none. An unknown environment is refused. */
 export function deployBranch(env) {
   if (!Object.hasOwn(DEPLOY_BRANCHES, env)) {
-    fail(`${env} has no deploy branch — known: ${Object.keys(DEPLOY_BRANCHES).join(", ")}. Add it to DEPLOY_BRANCHES`);
+    fail(`${env} is not a known environment — known: ${Object.keys(DEPLOY_BRANCHES).join(", ")}. Add it to DEPLOY_BRANCHES`);
   }
   return DEPLOY_BRANCHES[env];
 }
