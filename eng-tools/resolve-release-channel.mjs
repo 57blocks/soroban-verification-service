@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/** Decides what a git ref releases: main → dev, `vX.Y.Z-<pre>` → staging, `vX.Y.Z` → stable, else nothing. */
+/** Decides what a git ref releases: main → dev, `vX.Y.Z-<pre>` → staging, `vX.Y.Z` → stable, else nothing. Each is proved against its channel's deploy branch. */
 import { appendFileSync } from "node:fs";
-import { PRERELEASE, SDK_SURFACE, STABLE, fail, git, requireOnMain } from "./release-channels.mjs";
+import { PRERELEASE, SDK_SURFACE, STABLE, fail, git, releaseBranch, requireOnBranch } from "./release-channels.mjs";
 
 function argOf(name) {
   const at = process.argv.indexOf(`--${name}`);
@@ -30,6 +30,7 @@ const ref = argOf("ref") ?? dispatchRef() ?? process.env.GITHUB_REF ?? `refs/hea
 const sha = argOf("sha") ?? dispatchCommit() ?? process.env.GITHUB_SHA ?? git("rev-parse", "HEAD");
 const short = sha.slice(0, 7);
 let comparedAgainst = "";
+let provedBranch = "";
 let changeReason = "";
 
 const NO_PARENT = /^0{40}$/;
@@ -89,14 +90,15 @@ function devVersion() {
   return `${next}-dev.${count}.g${short}`;
 }
 
-function proveOnMain(subject) {
-  comparedAgainst = requireOnMain({ sha, subject, act: "release", main: argOf("main") });
+function proveOnReleaseBranch(channel, subject) {
+  provedBranch = releaseBranch(channel);
+  comparedAgainst = requireOnBranch({ sha, branch: provedBranch, subject, act: "release", ref: argOf(provedBranch) });
 }
 
 function resolve() {
   if (ref === "refs/heads/main") {
     const changed = sdkChanged();
-    if (changed) proveOnMain("the dev prerelease");
+    if (changed) proveOnReleaseBranch("dev", "the dev prerelease");
     return {
       channel: "dev",
       version: changed ? devVersion() : "",
@@ -113,7 +115,7 @@ function resolve() {
   const tag = ref.slice("refs/tags/".length);
 
   if (STABLE.test(tag)) {
-    proveOnMain(tag);
+    proveOnReleaseBranch("stable", tag);
     return { channel: "stable", version: tag.slice(1), dist_tag: "latest", publish_sdk: "true", publish_assets: "true" };
   }
 
@@ -124,7 +126,7 @@ function resolve() {
   if (/^dev(\.|$)/.test(pre[4])) {
     fail(`${tag} claims the \`dev\` prerelease, which only a main push may mint — tag \`-rc.N\` for the staging channel`);
   }
-  proveOnMain(tag);
+  proveOnReleaseBranch("staging", tag);
   return { channel: "staging", version: tag.slice(1), dist_tag: "staging", publish_sdk: "true", publish_assets: "true" };
 }
 
@@ -150,5 +152,5 @@ if (process.env.GITHUB_STEP_SUMMARY && resolved.publish_sdk !== "true") {
     `### 🚫 no SDK publish — channel \`${resolved.channel}\`\n\n${changeReason || "this ref releases nothing"}\n\n`,
   );
 }
-if (comparedAgainst) console.log(`── on main    proved against ${comparedAgainst}`);
+if (comparedAgainst) console.log(`── branch     ${provedBranch}, proved against ${comparedAgainst}`);
 if (resolved.publish_assets === "true") console.log("── assets     the OpenAPI specifications are attached to the GitHub release");

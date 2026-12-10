@@ -7,7 +7,6 @@ import { join } from "node:path";
 import {
   ENVIRONMENT_CHANNELS,
   SDK_SURFACE,
-  UNBUILT_ENVIRONMENT_CHANNELS,
   fail,
   git,
   inGha,
@@ -27,12 +26,7 @@ const deployed = (flag("deployed-commit", process.env.SCVS_DEPLOYED_COMMIT) ?? "
 
 const channel = ENVIRONMENT_CHANNELS[targetEnv];
 if (!channel) {
-  const unbuilt = UNBUILT_ENVIRONMENT_CHANNELS[targetEnv];
-  fail(
-    unbuilt
-      ? `${targetEnv} has a designed channel (\`${unbuilt.dist_tag}\`) but no environment to assert it against yet`
-      : `${targetEnv} is not an environment with a release channel — known: ${Object.keys(ENVIRONMENT_CHANNELS).join(", ")}`,
-  );
+  fail(`${targetEnv} is not an environment with a release channel — known: ${Object.keys(ENVIRONMENT_CHANNELS).join(", ")}`);
 }
 
 if (!deployed) fail("--deployed-commit is required: it is the commit the environment's running image was built from");
@@ -73,10 +67,11 @@ if (publishedVersion) {
 }
 
 const short = (sha) => (sha ? git("rev-parse", "--short", sha) : "");
+const FIX_VERSION = { staging: "vX.Y.Z-rc.N", stable: "vX.Y.Z" };
 const fixCommand =
   channel.channel === "dev"
     ? `gh workflow run release.yml -f commit=${deployed}`
-    : `gh workflow run release.yml -f version=vX.Y.Z-rc.N -f commit=${deployed}`;
+    : `gh workflow run release.yml -f version=${FIX_VERSION[channel.channel]} -f commit=${deployed}`;
 
 function report(verdict, detail) {
   const aligned = verdict === "aligned";

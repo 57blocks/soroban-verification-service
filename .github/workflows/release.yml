@@ -17,15 +17,16 @@ on:
       version:
         description: >-
           The release to cut, e.g. v0.1.2 (stable -> latest) or v0.1.2-rc.1 (staging). The run pins the
-          tag to main's HEAD and creates the real tag and GitHub release for you. Leave empty to mint a
-          dev prerelease from main by hand instead.
+          tag to main's HEAD and creates the real tag and GitHub release for you; a stable release is cut
+          from production, so give it `commit` too. Leave empty to mint a dev prerelease from main by hand
+          instead.
         required: false
         default: ""
       commit:
         description: >-
           Release this commit instead of main's HEAD — the one a deploy's channel-alignment check printed,
           so the dist-tag serving an environment can be made to match what it runs. Still has to be an
-          ancestor of main.
+          ancestor of the channel's deploy branch: production for a stable release, main for the others.
         required: false
         default: ""
 
@@ -57,8 +58,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Fetch main to prove the tag against
-        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+      - name: Fetch the deploy branches to prove the release against
+        run: |
+          git fetch --no-tags origin \
+            +refs/heads/main:refs/remotes/origin/main \
+            +refs/heads/production:refs/remotes/origin/production
 
       - name: Resolve the channel, the version and the dist-tag
         id: resolve
