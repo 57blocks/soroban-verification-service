@@ -12,6 +12,8 @@ mints a release, and the `latest` dist-tag never holds a prerelease.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Security
 
 The fixes for an external security assessment (OtterSec) and an internal re-review of them. Several
@@ -115,5 +117,6 @@ not carried across — see [`AUTHORS`](AUTHORS) for the people who wrote it.
 - **Composed build environments** for contracts whose recorded toolchain has no published official
   image, built from digest-pinned official components.
 
-[Unreleased]: https://github.com/57blocks/soroban-verification-service/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/57blocks/soroban-verification-service/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/57blocks/soroban-verification-service/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/57blocks/soroban-verification-service/releases/tag/v0.1.0
