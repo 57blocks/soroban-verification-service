@@ -7,9 +7,6 @@ export const PRERELEASE = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-((?:0|[1-9
 export const ENVIRONMENT_CHANNELS = {
   dev: { channel: "dev", dist_tag: "dev", severity: "warn" },
   staging: { channel: "staging", dist_tag: "staging", severity: "error" },
-};
-
-export const UNBUILT_ENVIRONMENT_CHANNELS = {
   prod: { channel: "stable", dist_tag: "latest", severity: "error" },
 };
 
@@ -88,6 +85,9 @@ export function requireOnBranch({ sha, branch, subject, act, ref: explicitRef })
   return comparedAgainst;
 }
 
-export function requireOnMain({ sha, subject, act, main: explicitMain }) {
-  return requireOnBranch({ sha, branch: "main", subject, act, ref: explicitMain });
+/** The branch a channel's releases are cut from: the deploy branch of the environment the channel serves. */
+export function releaseBranch(channel) {
+  const env = Object.keys(ENVIRONMENT_CHANNELS).find((name) => ENVIRONMENT_CHANNELS[name].channel === channel);
+  if (!env) fail(`${channel} is not a release channel — known: ${Object.values(ENVIRONMENT_CHANNELS).map((c) => c.channel).join(", ")}`);
+  return deployBranch(env);
 }

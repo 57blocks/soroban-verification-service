@@ -157,13 +157,17 @@ attach the two OpenAPI specifications. Before tagging, move the `[Unreleased]` e
 under the new version.
 
 A tag can also be cut without a terminal: run the `release` workflow from the Actions tab with `version`
-set to `v0.1.2` or `v0.1.2-rc.1`. The run tags `main`'s HEAD, or `commit` if you set it, which must be an
-ancestor of `main`. Run from `main` with `version` empty to publish a `dev` prerelease by hand.
+set to `v0.1.2` or `v0.1.2-rc.1`. The run tags `main`'s HEAD, or `commit` if you set it. Run from `main`
+with `version` empty to publish a `dev` prerelease by hand.
+
+A release must be an ancestor of the branch its channel's environment deploys from: `main` for `dev` and
+`staging`, `production` for `latest`. A stable release is therefore cut with `commit` set to a commit on
+`production`; `main`'s HEAD is refused.
 
 After each publish the workflow reads the dist-tags back, and fails unless the one it wrote points at the
 new version, or if `latest` holds a prerelease. After deploying the services, each deploy checks that the
 dist-tag serving its environment was built from the commit it runs, or from one with the same SDK sources.
-A mismatch fails the `staging` run, after the deploy has happened, and warns on `dev`; either way it
+A mismatch fails the `staging` and `prod` runs, after the deploy has happened, and warns on `dev`; either way it
 prints the `release` dispatch that repairs it. A published version never changes, so a fix ships as a new
 version.
 
