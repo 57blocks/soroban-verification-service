@@ -12,7 +12,7 @@ mints a release, and the `latest` dist-tag never holds a prerelease.
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-10
+## [0.2.0] - 2026-12-15
 
 ### Security
 
