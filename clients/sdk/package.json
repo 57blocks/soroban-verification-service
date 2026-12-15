@@ -8,7 +8,7 @@
     "url": "git+https://github.com/57blocks/soroban-verification-service.git",
     "directory": "clients/sdk"
   },
-  "homepage": "https://github.com/57blocks/soroban-verification-service/tree/main/clients/sdk#readme",
+  "homepage": "https://github.com/57blocks/soroban-verification-service/tree/production/clients/sdk#readme",
   "bugs": {
     "url": "https://github.com/57blocks/soroban-verification-service/issues"
   },

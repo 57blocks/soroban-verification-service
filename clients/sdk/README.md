@@ -48,11 +48,11 @@ which verifiers to trust is your decision. A verifier that cannot be read is lis
 
 ## Documentation
 
-- [Read a result with the SDK](https://github.com/57blocks/soroban-verification-service/blob/main/clients/docs/src/quick-start/read-with-the-sdk.md),
+- [Read a result with the SDK](https://github.com/57blocks/soroban-verification-service/blob/production/clients/docs/src/quick-start/read-with-the-sdk.md),
   the quick start.
-- [Use the SDK](https://github.com/57blocks/soroban-verification-service/blob/main/clients/docs/src/integrators/use-the-sdk.md):
+- [Use the SDK](https://github.com/57blocks/soroban-verification-service/blob/production/clients/docs/src/integrators/use-the-sdk.md):
   both clients, their options and errors, checking evidence, and the fetch policy.
-- [Result documents](https://github.com/57blocks/soroban-verification-service/blob/main/clients/docs/src/api/result-documents.md):
+- [Result documents](https://github.com/57blocks/soroban-verification-service/blob/production/clients/docs/src/api/result-documents.md):
   every field of the documents the SDK returns.
 
 Every deployment of the console also serves this documentation, at `/docs/`.
@@ -60,7 +60,7 @@ Every deployment of the console also serves this documentation, at `/docs/`.
 ## Support policy
 
 - **Semantic versioning.** A breaking change to the exported API is a major release. While the version is
-  `0.x`, a minor release can break it; the [changelog](https://github.com/57blocks/soroban-verification-service/blob/main/CHANGELOG.md)
+  `0.x`, a minor release can break it; the [changelog](https://github.com/57blocks/soroban-verification-service/blob/production/CHANGELOG.md)
   names each break.
 - **Runtimes.** Node.js 20 or later, and any browser with WebCrypto in a secure context. Without
   WebCrypto, pass a `hasher` to `verifyUrl` or `fetchAndVerifyResultUrl`.
@@ -89,7 +89,7 @@ on the SDK as `workspace:*`, not on a published version, so they always build ag
 
 Bugs go in [GitHub issues](https://github.com/57blocks/soroban-verification-service/issues);
 vulnerabilities go through the repository's
-[security policy](https://github.com/57blocks/soroban-verification-service/blob/main/SECURITY.md).
+[security policy](https://github.com/57blocks/soroban-verification-service/blob/production/SECURITY.md).
 
 ## License
 
