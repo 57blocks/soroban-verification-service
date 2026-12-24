@@ -70,8 +70,8 @@ export class ComposeIntent {
 }
 
 // linux/amd64: contracts are mostly built on x86_64 CI runners, and the same toolchain can emit different Wasm on
-// another host architecture. "v3" is the same template for linux/arm64.
-export const CURRENT_COMPOSE_TEMPLATE_VERSION = "v3-amd64";
+// another host architecture.
+export const CURRENT_COMPOSE_TEMPLATE_VERSION = "v4-amd64";
 
 export type UnsupportedToolchainReason =
   | "unreleased_cli"
