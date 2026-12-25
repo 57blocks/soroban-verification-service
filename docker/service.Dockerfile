@@ -1,4 +1,4 @@
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS build
+FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS build
 WORKDIR /app
 
 # Prisma picks its schema engine by the libssl it detects here, so it must match the runtime stage's.
@@ -22,7 +22,7 @@ RUN pnpm --filter @scvs/verification-svc... \
          --filter @scvs/orchestrator-svc... \
          --filter @scvs/query-svc... run build
 
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runtime-deps
+FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS runtime-deps
 WORKDIR /app
 
 RUN apt-get update \
@@ -57,7 +57,7 @@ RUN corepack enable \
 # pnpm never runs @prisma/engines' postinstall, so the CLI fetches its schema engine on first use; do it here, as root.
 RUN cd packages/db && ./node_modules/.bin/prisma --version >/dev/null
 
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4
+FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
 ENV NODE_ENV=production
 WORKDIR /app
 
