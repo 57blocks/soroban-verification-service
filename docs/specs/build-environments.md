@@ -41,8 +41,8 @@ Verified by: `services/composer/src/modules/composer/components.ts` (`fetchAndVe
 ## 3a. A template is one platform
 
 The same toolchain can emit different Wasm on another host architecture, and most contracts are built
-on x86_64 CI runners. The current template, `v3-amd64`, is linux/amd64; `v3` is the same template for
-linux/arm64 and is no longer composed. The composer runs the image it builds, so it runs on the
+on x86_64 CI runners. The current template, `v4-amd64`, is linux/amd64 on Debian 13. `v3-amd64` (Debian 12)
+and `v3` (linux/arm64) are no longer composed. The composer runs the image it builds, so it runs on the
 template's architecture.
 
 Verified by: `packages/core/src/build-environment.ts` (`CURRENT_COMPOSE_TEMPLATE_VERSION`),

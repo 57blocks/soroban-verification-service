@@ -88,6 +88,28 @@ describe("the composition templates this repository ships", () => {
     ]);
   });
 
+  it("changes only the base image and libdbus-1-3 between v3-amd64 and v4-amd64", async () => {
+    const [v3, v4] = await Promise.all([
+      loadCompositionTemplate(TEMPLATE_ROOT, "v3-amd64"),
+      loadCompositionTemplate(TEMPLATE_ROOT, "v4-amd64"),
+    ]);
+    expect(v4.runtimeLibraries).toEqual([
+      {
+        name: "libdbus-1-3",
+        version: "1.16.6-0+deb13u1",
+        url: "https://snapshot.debian.org/archive/debian-security/20261208T175404Z/pool/updates/main/d/dbus/libdbus-1-3_1.16.6-0+deb13u1_amd64.deb",
+        sha256: "d31c57efd9f75dbc86732f016ef7fb244edd9d0908186aaeddc7b6fb9109ff99",
+      },
+    ]);
+    expect(v4.baseImage.digest).not.toBe(v3.baseImage.digest);
+    expect({
+      ...v4,
+      templateVersion: v3.templateVersion,
+      baseImage: v3.baseImage,
+      runtimeLibraries: v3.runtimeLibraries,
+    }).toEqual(v3);
+  });
+
   it("keeps v2's non-library pins byte-identical to v1's", async () => {
     const [v1, v2] = await Promise.all([
       loadCompositionTemplate(TEMPLATE_ROOT, "v1"),

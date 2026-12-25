@@ -1,4 +1,4 @@
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS build
+FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS build
 WORKDIR /app
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
@@ -17,7 +17,7 @@ COPY services/builder ./services/builder
 
 RUN pnpm --filter @scvs/builder... run build
 
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS runtime-deps
+FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runtime-deps
 WORKDIR /app
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
@@ -31,8 +31,8 @@ RUN corepack enable \
     && pnpm config set minimum-release-age 0 \
     && pnpm install --prod --frozen-lockfile --ignore-scripts --filter @scvs/builder...
 
-# Debian's docker.io is the 20.10 CLI, which rejects `bind-recursive=disabled`; the hosts run Docker 25.
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS docker-cli
+# A pinned release rather than Debian's package: `bind-recursive=disabled` needs Docker 25 or later, as the hosts run.
+FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS docker-cli
 ARG TARGETARCH
 ARG DOCKER_CLI_VERSION=29.9.2
 RUN apt-get update \
@@ -49,11 +49,11 @@ RUN set -eu; \
     tar -xzf /tmp/docker.tgz -C /tmp docker/docker; \
     install -m 0755 /tmp/docker/docker /usr/local/bin/docker
 
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54
+FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4
 
 # `libarchive-tools` supplies the `bsdtar` archive-extraction.ts uses to read zip source archives.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git ca-certificates libssl3 libdbus-1-3 libudev1 libstdc++6 gosu awscli libarchive-tools \
+    && apt-get install -y --no-install-recommends git ca-certificates libssl3t64 libudev1 libstdc++6 gosu awscli libarchive-tools \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 

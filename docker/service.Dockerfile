@@ -1,9 +1,9 @@
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS build
+FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS build
 WORKDIR /app
 
 # Prisma picks its schema engine by the libssl it detects here, so it must match the runtime stage's.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libssl3 \
+    && apt-get install -y --no-install-recommends libssl3t64 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY . .
@@ -22,11 +22,11 @@ RUN pnpm --filter @scvs/verification-svc... \
          --filter @scvs/orchestrator-svc... \
          --filter @scvs/query-svc... run build
 
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS runtime-deps
+FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runtime-deps
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libssl3 \
+    && apt-get install -y --no-install-recommends libssl3t64 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
@@ -57,14 +57,14 @@ RUN corepack enable \
 # pnpm never runs @prisma/engines' postinstall, so the CLI fetches its schema engine on first use; do it here, as root.
 RUN cd packages/db && ./node_modules/.bin/prisma --version >/dev/null
 
-FROM node:24.22.3-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54
+FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4
 ENV NODE_ENV=production
 WORKDIR /app
 
-# libssl3/libdbus-1-3/libudev1/libstdc++6 are the `stellar` binary's runtime NEEDED libraries.
+# libssl3t64/libdbus-1-3/libudev1/libstdc++6 are the `stellar` binary's runtime NEEDED libraries.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates libssl3 libdbus-1-3 libudev1 libstdc++6 \
+        ca-certificates libssl3t64 libdbus-1-3 libudev1 libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 
 ARG TARGETARCH
